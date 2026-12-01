@@ -12,11 +12,14 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
@@ -155,6 +158,19 @@ class AgentConfigurationServiceTest {
         }
         assertThat(alice).isNotNull();
         assertThat(bob).isNotNull().isNotEqualTo(alice);
+    }
+
+    @Test
+    void missingSha256ProviderFailsWithIllegalStateTest() {
+        when(dao.findById(AGENT_ID)).thenReturn(agentWithTools(Set.of()));
+        var version = saveVersion("No SHA-256");
+        try (var digests = mockStatic(MessageDigest.class)) {
+            digests.when(() -> MessageDigest.getInstance("SHA-256"))
+                    .thenThrow(new NoSuchAlgorithmException("missing"));
+            assertThatThrownBy(() -> service.getAgentConfigurationVersion(AGENT_ID, version.getId(), "tester", null))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("SHA-256 is not available");
+        }
     }
 
     @Test

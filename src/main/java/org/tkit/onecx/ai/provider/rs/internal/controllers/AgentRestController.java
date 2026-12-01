@@ -271,8 +271,8 @@ public class AgentRestController implements AgentInternalApi {
             }
         }
         var rules = new ArrayList<AgentMcpToolRule>();
-        for (var request : createAgentMcpToolRuleRequestDTOs) {
-            var rule = agentRuleMapper.create(request, agent, tool, globalTool);
+        for (var ruleRequest : createAgentMcpToolRuleRequestDTOs) {
+            var rule = agentRuleMapper.create(ruleRequest, agent, tool, globalTool);
             rules.add(agentMcpToolRuleDAO.create(rule));
         }
         var result = new AgentMcpToolRuleListDTO();
@@ -285,8 +285,8 @@ public class AgentRestController implements AgentInternalApi {
     public Response updateAgentMcpToolRule(String agentId, String toolId,
             List<UpdateAgentMcpToolRuleRequestDTO> updateAgentMcpToolRuleRequestDTOs) {
         var rules = new ArrayList<AgentMcpToolRule>();
-        for (var request : updateAgentMcpToolRuleRequestDTOs) {
-            var rule = agentMcpToolRuleDAO.findById(request.getId());
+        for (var ruleRequest : updateAgentMcpToolRuleRequestDTOs) {
+            var rule = agentMcpToolRuleDAO.findById(ruleRequest.getId());
             if (rule == null || !agentRuleBelongsToAgentAndTool(rule, agentId, toolId)) {
                 return Response.status(Response.Status.NOT_FOUND).build();
             }

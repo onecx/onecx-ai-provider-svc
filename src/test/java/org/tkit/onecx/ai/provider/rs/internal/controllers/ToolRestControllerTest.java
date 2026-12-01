@@ -340,6 +340,31 @@ class ToolRestControllerTest extends AbstractTest {
     }
 
     @Test
+    void updateInternalToolWithBlankAppIdReturns400Test() {
+        var dto = new UpdateToolRequestDTO();
+        dto.setModificationCount(0);
+        dto.setName("tool-blank-app");
+        dto.setType(ToolTypeDTO.MCP);
+        dto.setExternal(false);
+        dto.setProductName("onecx-product");
+        dto.setAppId("   ");
+
+        var response = given()
+                .auth().oauth2(getKeycloakClientToken("testClient"))
+                .contentType(APPLICATION_JSON)
+                .body(dto)
+                .pathParam("id", "tool-11-111")
+                .put("/{id}")
+                .then()
+                .statusCode(BAD_REQUEST.getStatusCode())
+                .extract()
+                .as(ProblemDetailResponseDTO.class);
+
+        assertThat(response.getErrorCode()).isEqualTo("MISSING_TOOL_COORDINATES");
+        assertThat(response.getInvalidParams()).extracting("name").containsExactly("appId");
+    }
+
+    @Test
     void updateToolToExternalClearsProductAndAppTest() {
         // First make tool-11-111 internal with coordinates
         var internalDto = new UpdateToolRequestDTO();
