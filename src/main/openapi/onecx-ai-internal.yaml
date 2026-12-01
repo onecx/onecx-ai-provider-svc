@@ -335,6 +335,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Tool'
+        "400":
+          description: Bad request; internal tools without productName and appId are rejected with MISSING_TOOL_COORDINATES
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailResponse'
 
   /internal/tools/{id}:
     get:
@@ -401,6 +407,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Tool'
+        "400":
+          description: Bad request; an internal tool without productName and appId is rejected with MISSING_TOOL_COORDINATES
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailResponse'
 
   /internal/tools/search:
     post:
@@ -1708,7 +1720,7 @@ components:
         external:
           type: boolean
           default: false
-          description: True when the MCP server is outside OneCX. Defaults to false; setting it to true clears productName and appId.
+          description: True when the MCP server is outside OneCX. Defaults to false; setting it to true clears productName and appId. On update an omitted value also means false, so send it explicitly to keep an external tool external.
         productName:
           type: string
           description: OneCX product that holds the permissions of an internal MCP server; required when external is false

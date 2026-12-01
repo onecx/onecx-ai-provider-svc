@@ -11,4 +11,7 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet author="dev" id="20261116-3">
+        <dropDefaultValue tableName="tool" columnName="external" columnDataType="boolean"/>
+    </changeSet>
 </databaseChangeLog>
