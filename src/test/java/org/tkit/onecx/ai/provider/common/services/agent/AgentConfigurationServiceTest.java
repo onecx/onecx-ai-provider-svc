@@ -163,11 +163,11 @@ class AgentConfigurationServiceTest {
     @Test
     void missingSha256ProviderFailsWithIllegalStateTest() {
         when(dao.findById(AGENT_ID)).thenReturn(agentWithTools(Set.of()));
-        var version = saveVersion("No SHA-256");
+        var versionId = saveVersion("No SHA-256").getId();
         try (var digests = mockStatic(MessageDigest.class)) {
             digests.when(() -> MessageDigest.getInstance("SHA-256"))
                     .thenThrow(new NoSuchAlgorithmException("missing"));
-            assertThatThrownBy(() -> service.getAgentConfigurationVersion(AGENT_ID, version.getId(), "tester", null))
+            assertThatThrownBy(() -> service.getAgentConfigurationVersion(AGENT_ID, versionId, "tester", null))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessage("SHA-256 is not available");
         }
