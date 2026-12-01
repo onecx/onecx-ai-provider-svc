@@ -246,7 +246,7 @@
                 </goals>
                 <configuration>
                     <url>
-                        https://github.com/onecx/onecx-ai-provider-runtime/releases/download/${onecx-ai-provider-runtime.contract-version}/onecx-ai-provider-runtime-${onecx-ai-provider-runtime.contract-version}-runtime-contract.yaml
+                        https://raw.githubusercontent.com/onecx/onecx-ai-provider-runtime/refs/heads/feat/discovered-tool-required-permission/src/main/openapi/openapi-runtime.yaml
                     </url>
                     <outputDirectory>target/tmp/openapi</outputDirectory>
                     <outputFileName>onecx-ai-runtime.yaml</outputFileName>
