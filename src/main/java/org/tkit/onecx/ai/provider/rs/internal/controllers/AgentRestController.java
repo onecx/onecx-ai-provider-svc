@@ -16,6 +16,7 @@ import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Request;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 
@@ -74,6 +75,9 @@ public class AgentRestController implements AgentInternalApi {
 
     @Context
     SecurityContext securityContext;
+
+    @Context
+    Request request;
 
     @Inject
     ToolDAO toolDAO;
@@ -159,8 +163,9 @@ public class AgentRestController implements AgentInternalApi {
     }
 
     @Override
-    public Response getAgentConfigurationVersion(String id, String versionId) {
-        return configurationService.getAgentConfigurationVersion(id, versionId, securityContext.getUserPrincipal().getName());
+    public Response getAgentConfigurationVersion(String id, String versionId, String ifNoneMatch) {
+        return configurationService.getAgentConfigurationVersion(id, versionId, securityContext.getUserPrincipal().getName(),
+                request);
     }
 
     @Override
@@ -266,8 +271,8 @@ public class AgentRestController implements AgentInternalApi {
             }
         }
         var rules = new ArrayList<AgentMcpToolRule>();
-        for (var request : createAgentMcpToolRuleRequestDTOs) {
-            var rule = agentRuleMapper.create(request, agent, tool, globalTool);
+        for (var ruleRequest : createAgentMcpToolRuleRequestDTOs) {
+            var rule = agentRuleMapper.create(ruleRequest, agent, tool, globalTool);
             rules.add(agentMcpToolRuleDAO.create(rule));
         }
         var result = new AgentMcpToolRuleListDTO();
@@ -280,8 +285,8 @@ public class AgentRestController implements AgentInternalApi {
     public Response updateAgentMcpToolRule(String agentId, String toolId,
             List<UpdateAgentMcpToolRuleRequestDTO> updateAgentMcpToolRuleRequestDTOs) {
         var rules = new ArrayList<AgentMcpToolRule>();
-        for (var request : updateAgentMcpToolRuleRequestDTOs) {
-            var rule = agentMcpToolRuleDAO.findById(request.getId());
+        for (var ruleRequest : updateAgentMcpToolRuleRequestDTOs) {
+            var rule = agentMcpToolRuleDAO.findById(ruleRequest.getId());
             if (rule == null || !agentRuleBelongsToAgentAndTool(rule, agentId, toolId)) {
                 return Response.status(Response.Status.NOT_FOUND).build();
             }
