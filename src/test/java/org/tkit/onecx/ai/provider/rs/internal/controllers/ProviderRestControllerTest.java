@@ -26,6 +26,8 @@ class ProviderRestControllerTest extends AbstractTest {
         // create provider
         var providerDto = new CreateProviderRequestDTO();
         providerDto.setName("Provider");
+        providerDto.setType(ProviderTypeDTO.OPENAI);
+        providerDto.setAuthMode(AuthModeDTO.API_KEY);
 
         var id = given()
                 .auth().oauth2(getKeycloakClientToken("testClient"))
@@ -148,6 +150,8 @@ class ProviderRestControllerTest extends AbstractTest {
 
         var providerDto = new UpdateProviderRequestDTO();
         providerDto.setName("updated-Provider");
+        providerDto.setType(ProviderTypeDTO.OPENAI);
+        providerDto.setAuthMode(AuthModeDTO.API_KEY);
 
         //update with missing modificationCount => constraint exception
         given()
@@ -186,6 +190,65 @@ class ProviderRestControllerTest extends AbstractTest {
         assertThat(dto.getName()).isEqualTo(providerDto.getName());
 
         //update with same modificationCount => optimistic lock exception
+        given()
+                .auth().oauth2(getKeycloakClientToken("testClient"))
+                .contentType(APPLICATION_JSON)
+                .body(providerDto)
+                .when()
+                .pathParam("id", "provider-11-111")
+                .put("/{id}")
+                .then().statusCode(BAD_REQUEST.getStatusCode());
+    }
+
+    @Test
+    void createProviderWithoutTypeOrAuthModeTest() {
+        var providerDto = new CreateProviderRequestDTO();
+        providerDto.setName("Provider");
+        providerDto.setAuthMode(AuthModeDTO.API_KEY);
+
+        // missing type => constraint exception
+        given()
+                .auth().oauth2(getKeycloakClientToken("testClient"))
+                .contentType(APPLICATION_JSON)
+                .body(providerDto)
+                .post()
+                .then()
+                .statusCode(BAD_REQUEST.getStatusCode());
+
+        providerDto.setType(ProviderTypeDTO.OPENAI);
+        providerDto.setAuthMode(null);
+
+        // missing authMode => constraint exception
+        given()
+                .auth().oauth2(getKeycloakClientToken("testClient"))
+                .contentType(APPLICATION_JSON)
+                .body(providerDto)
+                .post()
+                .then()
+                .statusCode(BAD_REQUEST.getStatusCode());
+    }
+
+    @Test
+    void updateProviderWithoutTypeOrAuthModeTest() {
+        var providerDto = new UpdateProviderRequestDTO();
+        providerDto.setName("updated-Provider");
+        providerDto.setModificationCount(0);
+        providerDto.setAuthMode(AuthModeDTO.API_KEY);
+
+        // missing type => constraint exception
+        given()
+                .auth().oauth2(getKeycloakClientToken("testClient"))
+                .contentType(APPLICATION_JSON)
+                .body(providerDto)
+                .when()
+                .pathParam("id", "provider-11-111")
+                .put("/{id}")
+                .then().statusCode(BAD_REQUEST.getStatusCode());
+
+        providerDto.setType(ProviderTypeDTO.OPENAI);
+        providerDto.setAuthMode(null);
+
+        // missing authMode => constraint exception
         given()
                 .auth().oauth2(getKeycloakClientToken("testClient"))
                 .contentType(APPLICATION_JSON)
